@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 try:
     import pandas as pd
@@ -19,6 +20,20 @@ OUTPUT_JSON = PROJECT_DIR / "data.json"
 OUTPUT_JS = PROJECT_DIR / "data.js"
 
 
+def clean_bitrix_url(url: str) -> str:
+    """Remove sessid and other session-bound Bitrix query params."""
+    parsed = urlparse(url.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return url.strip()
+
+    query = parse_qs(parsed.query, keep_blank_values=True)
+    for key in ("sessid", "bxajaxid", "bxrand"):
+        query.pop(key, None)
+
+    clean_query = urlencode(query, doseq=True)
+    return urlunparse(parsed._replace(query=clean_query))
+
+
 def convert(xlsx_path: Path) -> list[dict[str, str]]:
     df = pd.read_excel(xlsx_path, header=None)
     if df.shape[1] < 2:
@@ -27,7 +42,7 @@ def convert(xlsx_path: Path) -> list[dict[str, str]]:
     links: list[dict[str, str]] = []
     for _, row in df.iterrows():
         name = str(row.iloc[0]).strip()
-        url = str(row.iloc[1]).strip()
+        url = clean_bitrix_url(str(row.iloc[1]).strip())
         if not name or not url or name.lower() == "nan" or url.lower() == "nan":
             continue
         links.append({"name": name, "url": url})

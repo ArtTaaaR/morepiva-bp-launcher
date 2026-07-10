@@ -74,7 +74,7 @@
 
         links.forEach((item) => {
           const option = document.createElement('option');
-          option.value = item.url;
+          option.value = cleanBitrixUrl(item.url);
           option.textContent = item.name;
           itemSelect.appendChild(option);
         });
@@ -82,8 +82,20 @@
         openBtn.disabled = true;
       }
 
+      function cleanBitrixUrl(rawUrl) {
+        try {
+          const url = new URL(rawUrl);
+          url.searchParams.delete('sessid');
+          url.searchParams.delete('bxajaxid');
+          url.searchParams.delete('bxrand');
+          return url.toString();
+        } catch {
+          return rawUrl;
+        }
+      }
+
       function openSelectedLink() {
-        const url = itemSelect.value;
+        const url = cleanBitrixUrl(itemSelect.value);
         if (!url) {
           showNotice('Спочатку оберіть пункт зі списку.', 'info');
           return;
