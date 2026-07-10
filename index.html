@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Сервіси та БП — MorePiva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/common.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="brand">
+        <div class="brand-main">
+          <div class="brand-mark" aria-hidden="true">MH</div>
+          <div>
+            <h1>HOP HEY / BEER SHOP</h1>
+            <p>Запуск сервісів та бізнес-процесів</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Оберіть сервіс або БП</h2>
+        <p class="subtitle">Виберіть назву зі списку та натисніть «Перейти».</p>
+
+        <div class="field">
+          <label for="item-select">Назва</label>
+          <select id="item-select"></select>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="open-btn" type="button" disabled>Перейти</button>
+        </div>
+
+        <div class="notice" id="notice"></div>
+      </section>
+    </main>
+
+    <script src="data.js"></script>
+    <script>
+      const itemSelect = document.getElementById('item-select');
+      const openBtn = document.getElementById('open-btn');
+      const notice = document.getElementById('notice');
+      let links = [];
+
+      function showNotice(message, type) {
+        notice.textContent = message;
+        notice.className = `notice show ${type}`;
+      }
+
+      function renderLinks() {
+        itemSelect.innerHTML = '';
+
+        if (!links.length) {
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = 'Список порожній';
+          itemSelect.appendChild(option);
+          openBtn.disabled = true;
+          showNotice('Немає даних у таблиці.', 'error');
+          return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '— Оберіть пункт —';
+        placeholder.selected = true;
+        itemSelect.appendChild(placeholder);
+
+        links.forEach((item) => {
+          const option = document.createElement('option');
+          option.value = item.url;
+          option.textContent = item.name;
+          itemSelect.appendChild(option);
+        });
+
+        openBtn.disabled = true;
+      }
+
+      function openSelectedLink() {
+        const url = itemSelect.value;
+        if (!url) {
+          showNotice('Спочатку оберіть пункт зі списку.', 'info');
+          return;
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      itemSelect.addEventListener('change', () => {
+        openBtn.disabled = !itemSelect.value;
+        notice.className = 'notice';
+        notice.textContent = '';
+      });
+
+      openBtn.addEventListener('click', openSelectedLink);
+
+      if (typeof LINKS_DATA !== 'undefined' && Array.isArray(LINKS_DATA.links)) {
+        links = LINKS_DATA.links;
+        renderLinks();
+      } else {
+        showNotice('Не вдалося завантажити дані. Запустіть convert-excel.py.', 'error');
+      }
+    </script>
+  </body>
+</html>
