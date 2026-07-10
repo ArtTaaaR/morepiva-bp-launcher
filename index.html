@@ -26,7 +26,10 @@
 
       <section class="card">
         <h2>Оберіть сервіс або БП</h2>
-        <p class="subtitle">Виберіть назву зі списку та натисніть «Перейти».</p>
+        <p class="subtitle">
+          Виберіть назву зі списку та натисніть «Перейти». Для роботи потрібен вхід на
+          portal.morepiva.ua у цьому ж браузері.
+        </p>
 
         <div class="field">
           <label for="item-select">Назва</label>
@@ -94,19 +97,75 @@
         }
       }
 
+      function resolveLaunchUrl(rawUrl) {
+        const url = cleanBitrixUrl(rawUrl);
+
+        try {
+          const parsed = new URL(url);
+          const match = parsed.pathname.match(/^(.*\/services\/bp\/[^/]+\/)\d+\/start\.php$/);
+
+          if (match) {
+            return {
+              url: `${parsed.origin}${match[1]}`,
+              kind: 'bp-section',
+            };
+          }
+
+          if (parsed.pathname.includes('/department-services/')) {
+            return { url, kind: 'service' };
+          }
+
+          if (parsed.pathname.includes('/start.php')) {
+            return { url, kind: 'bp-direct' };
+          }
+        } catch {
+          return { url, kind: 'unknown' };
+        }
+
+        return { url, kind: 'unknown' };
+      }
+
       function openSelectedLink() {
-        const url = cleanBitrixUrl(itemSelect.value);
-        if (!url) {
+        const selected = itemSelect.value;
+        if (!selected) {
           showNotice('Спочатку оберіть пункт зі списку.', 'info');
           return;
         }
-        window.open(url, '_blank', 'noopener,noreferrer');
+
+        const launch = resolveLaunchUrl(selected);
+
+        if (launch.kind === 'bp-section') {
+          showNotice(
+            'Посилання start.php не працює назовні. Відкривається розділ порталу — натисніть потрібну плитку БП.',
+            'info'
+          );
+        } else if (launch.kind === 'bp-direct') {
+          showNotice(
+            'Для цього БП потрібне посилання формату department-services. Замініть його в Excel.',
+            'error'
+          );
+          return;
+        }
+
+        window.location.href = launch.url;
       }
 
       itemSelect.addEventListener('change', () => {
         openBtn.disabled = !itemSelect.value;
         notice.className = 'notice';
         notice.textContent = '';
+
+        if (!itemSelect.value) {
+          return;
+        }
+
+        const launch = resolveLaunchUrl(itemSelect.value);
+        if (launch.kind === 'bp-section') {
+          showNotice(
+            'Це бізнес-процес: відкриється розділ порталу, далі натисніть відповідну плитку.',
+            'info'
+          );
+        }
       });
 
       openBtn.addEventListener('click', openSelectedLink);

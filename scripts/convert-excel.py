@@ -21,7 +21,6 @@ OUTPUT_JS = PROJECT_DIR / "data.js"
 
 
 def clean_bitrix_url(url: str) -> str:
-    """Remove sessid and other session-bound Bitrix query params."""
     parsed = urlparse(url.strip())
     if not parsed.scheme or not parsed.netloc:
         return url.strip()
@@ -62,6 +61,8 @@ if __name__ == "__main__":
         sys.exit(1)
 
     items = convert(source)
-    print(f"Збережено {len(items)} пунктів у data.json та data.js")
+    print(f"Saved {len(items)} items to data.json and data.js")
     for item in items:
         print(f"- {item['name']}")
+        if "/start.php" in item["url"]:
+            print("  WARNING: start.php links expire. Use department-services URL instead.")
