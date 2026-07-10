@@ -2,11 +2,11 @@ const LINKS_DATA = {
   "links": [
     {
       "name": "ЗАЯВКА НА ТЕХНІЧНЕ ОБСЛУГОВУВАННЯ",
-      "url": "https://portal.morepiva.ua/services/bp/real_estate/984/start.php"
+      "url": "https://portal.morepiva.ua/services/bp/real_estate/984/"
     },
     {
-      "name": "Заявка поза класифікатором",
-      "url": "https://portal.morepiva.ua/services/bp/real_estate/985/start.php"
+      "name": "Заявка вне классификатора",
+      "url": "https://portal.morepiva.ua/services/bp/real_estate/985/"
     },
     {
       "name": "Расчет ремстрой сметы",

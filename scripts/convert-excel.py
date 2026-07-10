@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
@@ -25,12 +26,20 @@ def clean_bitrix_url(url: str) -> str:
     if not parsed.scheme or not parsed.netloc:
         return url.strip()
 
+    path = parsed.path
+    start_match = re.match(
+        r'^(.*\/services\/bp\/[^/]+\/)(\d+)\/start\.php$',
+        path,
+    )
+    if start_match:
+        path = f"{start_match.group(1)}{start_match.group(2)}/"
+
     query = parse_qs(parsed.query, keep_blank_values=True)
     for key in ("sessid", "bxajaxid", "bxrand"):
         query.pop(key, None)
 
     clean_query = urlencode(query, doseq=True)
-    return urlunparse(parsed._replace(query=clean_query))
+    return urlunparse(parsed._replace(path=path, query=clean_query))
 
 
 def convert(xlsx_path: Path) -> list[dict[str, str]]:
